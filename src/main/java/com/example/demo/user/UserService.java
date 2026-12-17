@@ -1,5 +1,6 @@
 package com.example.demo.user;
 
+import com.example.demo.model.User;
 import com.example.demo.user.dto.UserRequest;
 import com.example.demo.user.dto.UserResponse;
 import org.springframework.stereotype.Service;

@@ -1,6 +1,6 @@
 package com.example.demo.user.dto;
 
-import com.example.demo.user.User;
+import com.example.demo.model.User;
 
 public record UserResponse(Long id, String name, String email) {
         public static UserResponse from(User user) {
