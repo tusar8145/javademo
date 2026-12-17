@@ -1,4 +1,4 @@
-package com.example.demo.userimport.dto;
+package com.example.demo.common;
 
 import java.time.LocalDateTime;
 import org.springframework.batch.core.job.JobExecution;

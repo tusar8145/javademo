@@ -1,6 +1,6 @@
 package com.example.demo.userimport;
 
-import com.example.demo.userimport.dto.ImportJobResponse;
+import com.example.demo.common.ImportJobResponse;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

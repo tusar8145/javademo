@@ -1,13 +1,20 @@
 package com.example.demo.model;
 
-import jakarta.persistence.*;
+import jakarta.persistence.*; //Jakarta Persistence API, only rule main work is in Hibernate
+/*
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+*/
 
 @Entity
 @Table(name = "users")   // "user" PostgreSQL e reserved word, tai "users"
 public class User {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY) //PostgreSQL er auto-increment column diye id banabe
     private Long id;
 
     private String name;

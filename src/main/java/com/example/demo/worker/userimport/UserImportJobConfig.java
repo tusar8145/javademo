@@ -1,17 +1,11 @@
 package com.example.demo.worker.userimport;
 
-import java.io.IOException;
-import java.nio.file.Files;
+import com.example.demo.worker.TempFileCleanupListener;
 import java.nio.file.Path;
 import javax.sql.DataSource;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.batch.core.BatchStatus;
 import org.springframework.batch.core.configuration.annotation.StepScope;
 import org.springframework.batch.core.job.Job;
-import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.core.job.builder.JobBuilder;
-import org.springframework.batch.core.listener.JobExecutionListener;
 import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.batch.core.step.Step;
 import org.springframework.batch.core.step.builder.StepBuilder;
@@ -30,13 +24,11 @@ public class UserImportJobConfig {
     private static final int CHUNK_SIZE = 1000;
     private static final int SKIP_LIMIT = 1000;
 
-    private static final Logger log = LoggerFactory.getLogger(UserImportJobConfig.class);
-
     // ---------- JOB: puro kaj ----------
     @Bean
     public Job userImportJob(JobRepository jobRepository, Step userImportStep) {
         return new JobBuilder(JOB_NAME, jobRepository)
-                .listener(tempFileCleanupListener())
+                .listener(new TempFileCleanupListener()) // sesh hole temp file muche fele
                 .start(userImportStep)
                 .build();
     }
@@ -94,24 +86,5 @@ public class UserImportJobConfig {
                     ps.setString(2, row.email());
                 })
                 .build();
-    }
-
-    // ---------- LISTENER: job sesh hole temp file muche fela ----------
-    // FAILED hole file rakhi, jate restart korle abar pora jay.
-    private JobExecutionListener tempFileCleanupListener() {
-        return new JobExecutionListener() {
-            @Override
-            public void afterJob(JobExecution jobExecution) {
-                if (jobExecution.getStatus() != BatchStatus.COMPLETED) {
-                    return;
-                }
-                String filePath = jobExecution.getJobParameters().getString("filePath");
-                try {
-                    Files.deleteIfExists(Path.of(filePath));
-                } catch (IOException e) {
-                    log.warn("Could not delete temp file {}", filePath, e);
-                }
-            }
-        };
     }
 }
