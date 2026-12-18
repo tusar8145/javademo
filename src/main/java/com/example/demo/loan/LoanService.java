@@ -25,15 +25,14 @@ public class LoanService {
     }
 
     // Rule: ek user er ek somoy ekta-i ACTIVE loan. Loan CLOSED hole notun loan nite pare.
+    // userId/amount/emiAmount ase kina, 0 er beshi kina: CreateLoanRequest er annotation e (@Valid) age-i check hoy.
     @Transactional
     public LoanResponse createLoan(CreateLoanRequest request) {
-        if (request.userId() == null) {
-            throw badRequest("userId is required");
-        }
-        BigDecimal amount = money(request.amount(), "amount");
-        BigDecimal emiAmount = money(request.emiAmount(), "emiAmount");
+        BigDecimal amount = request.amount().setScale(2);       // 1000 -> 1000.00
+        BigDecimal emiAmount = request.emiAmount().setScale(2);
+        // Duita field mile niyom, tai annotation e na, ekhane
         if (emiAmount.compareTo(amount) > 0) {
-            throw badRequest("emiAmount cannot be greater than amount");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "emiAmount cannot be greater than amount");
         }
 
         // User er row lock (FOR UPDATE), jate ek sathe duita request duita loan na banay
@@ -61,20 +60,5 @@ public class LoanService {
         return loanRepository.findById(id)
                 .map(LoanResponse::from)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Loan " + id + " not found"));
-    }
-
-    // Taka: 0 er beshi, ar doshomik er por max 2 ghor (1000.50 thik, 1000.505 na)
-    private static BigDecimal money(BigDecimal value, String field) {
-        if (value == null || value.signum() <= 0) {
-            throw badRequest(field + " must be greater than 0");
-        }
-        if (value.stripTrailingZeros().scale() > 2) {
-            throw badRequest(field + " can have at most 2 decimal places");
-        }
-        return value.setScale(2);
-    }
-
-    private static ResponseStatusException badRequest(String message) {
-        return new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
     }
 }

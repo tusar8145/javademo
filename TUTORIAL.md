@@ -264,7 +264,7 @@ Hint:
 ```
 </details>
 
-> **Mone rakho:** Excel import korle hajar hajar user thakte pare. Tokhon `GET /users` sob ek sathe pathay, ja dhire hoy. Thik upay holo pagination (Lesson 14 er challenge).
+> **Mone rakho:** Excel import korle hajar hajar user thakte pare. Tokhon `GET /users` sob ek sathe pathay, ja dhire hoy. Thik upay holo **pagination**: ek bar e ek page (jemon 20 jon). Project e ekhon eta ase: `GET /users?page=0&size=20`. Dekho [UserService.getUsers()](src/main/java/com/example/demo/user/UserService.java) ar [PageResponse.java](src/main/java/com/example/demo/common/PageResponse.java).
 
 ---
 
@@ -478,7 +478,7 @@ public record UserRequest(
 ```
 </details>
 
-> **Note:** Loan r EMI te validation service er vitore hate likha (`LoanService.money()`). Dui rokom-i chole: simple niyom annotation diye, jotil niyom service e.
+> **Note:** Loan r EMI request eo annotation diye validation ase ([CreateLoanRequest.java](src/main/java/com/example/demo/loan/dto/CreateLoanRequest.java), [EmiPaymentRequest.java](src/main/java/com/example/demo/payment/dto/EmiPaymentRequest.java)). Niyom: simple niyom (ase kina, 0 er beshi kina) annotation e. Duita field mile niyom (`emiAmount <= amount`) ba DB dekhte hoy emon niyom (user ase kina) service e.
 
 ---
 
@@ -1164,11 +1164,11 @@ Nijer test jogar por `Tests run: 6`.
 ## Lesson 14: Erpor ki?
 
 ### 🏆 Challenge (solution nai, nije koro!)
-1. **Pagination:** `GET /users?page=0&size=20`. Hint: controller e `Pageable pageable`, repository te `findAll(pageable)` → `Page<User>`.
+1. **Search e pagination:** Lesson 4 er `GET /users/search?name=ra` ke page kore dao (`&page=0&size=20`). Hint: `GET /users` kivabe kora ase dekho. Repository te `Page<User> findByNameContainingIgnoreCase(String name, Pageable pageable)`.
 2. **User er sob loan:** `GET /users/{id}/loans`. Hint: `LoanRepository` e `findByUserId(Long userId)`.
-3. **User muche fela:** `DELETE /users/{id}`. Loan thakle 409, na thakle `204 No Content`.
+3. **Loan er CRUD shesh koro:** user er CRUD dekho ([UserController.java](src/main/java/com/example/demo/user/UserController.java)). Oi moto `DELETE /loans/{id}`: kono payment thakle 409, na thakle `204 No Content`.
 4. **Protidin sokal 9 tay:** je ACTIVE loan e ei mash e kono payment nai, tader log likho. Hint: `@EnableScheduling` + `@Scheduled(cron = "0 0 9 * * *")`.
-5. **Loan e validation:** `CreateLoanRequest` e `@NotNull`, `@Positive` diye `LoanService.money()` er kichu kaj sorao.
+5. **Sob loan er list:** `GET /loans?status=ACTIVE&page=0&size=20`. `status` na dile sob loan. `size` e `@Min`/`@Max` dao, `GET /users` er moto.
 
 ### 📚 Porer topic (ei order e)
 | Topic | Keno |

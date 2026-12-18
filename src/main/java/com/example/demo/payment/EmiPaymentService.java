@@ -1,5 +1,6 @@
 package com.example.demo.payment;
 
+import com.example.demo.common.PageResponse;
 import com.example.demo.loan.LoanRepository;
 import com.example.demo.model.EmiPayment;
 import com.example.demo.model.Loan;
@@ -10,8 +11,9 @@ import com.example.demo.payment.log.EmiPaidEvent;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.List;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -83,11 +85,11 @@ public class EmiPaymentService {
         return EmiPaymentResponse.from(payment);
     }
 
+    // Purono payment age. Ek date e ekta-i payment, tobu id o dilam jate order kokhono na bodlay.
     @Transactional(readOnly = true)
-    public List<EmiPaymentResponse> findByLoan(Long loanId) {
-        return paymentRepository.findByLoanIdOrderByPaymentDateAsc(loanId).stream()
-                .map(EmiPaymentResponse::from)
-                .toList();
+    public PageResponse<EmiPaymentResponse> findByLoan(Long loanId, int page, int size) {
+        PageRequest pageRequest = PageRequest.of(page, size, Sort.by("paymentDate", "id"));
+        return PageResponse.from(paymentRepository.findByLoanId(loanId, pageRequest).map(EmiPaymentResponse::from));
     }
 
     private static EmiPaymentRejectedException reject(HttpStatus status, String reason) {

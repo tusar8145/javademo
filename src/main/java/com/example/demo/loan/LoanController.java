@@ -2,6 +2,7 @@ package com.example.demo.loan;
 
 import com.example.demo.loan.dto.CreateLoanRequest;
 import com.example.demo.loan.dto.LoanResponse;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,7 +19,7 @@ public class LoanController {
 
     // User ke loan dewa
     @PostMapping
-    public ResponseEntity<LoanResponse> createLoan(@RequestBody CreateLoanRequest request) {
+    public ResponseEntity<LoanResponse> createLoan(@Valid @RequestBody CreateLoanRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(loanService.createLoan(request));
     }
 
