@@ -1,0 +1,31 @@
+# Docker e shudhu app chole. PostgreSQL, MongoDB, Redis tomar PC (Windows) e chole.
+#
+#   docker compose up --build -d     chalu (code change korle abar eta dio)
+#   docker compose logs -f app       app er log
+#   docker compose down              bondho
+#
+# DB_PASSWORD ashe .env file theke (Docker Compose nije .env pore).
+#
+#  Docker                               Tomar PC
+#  ┌─────────┐   host.docker.internal   ┌──────────────────────────┐
+#  │   app   │ ───────────────────────► │ PostgreSQL  :5432        │
+#  │  :8080  │                          │ MongoDB     :27017       │
+#  └─────────┘                          │ Redis       :6379 (Memurai) │
+#                                       └──────────────────────────┘
+
+services:
+
+  app:
+    build: .
+    ports:
+      - "8080:8080"      # tomar PC er 8080 : container er 8080
+    # Container er vitore "localhost" mane container nije, tomar PC na.
+    # Tomar PC ke dakte hoy "host.docker.internal" naam diye.
+    # Ei environment gulo application.properties er "localhost" ke bodle dey.
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://host.docker.internal:5432/mamun?reWriteBatchedInserts=true
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD .env file e nai}
+      SPRING_MONGODB_URI: mongodb://host.docker.internal:27017/demo?serverSelectionTimeoutMS=3000
+      SPRING_DATA_REDIS_HOST: host.docker.internal
+      # Container default UTC. Bangladesh time na dile "ajker date" vul hote pare (rat 12-6 ta)
+      TZ: Asia/Dhaka

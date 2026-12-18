@@ -1,0 +1,13 @@
+# Egula Docker image e jabe na
+
+# Password ase, image e dhukle je image pabe se password o pabe
+.env
+
+# Build output, Docker nije abar build kore
+target/
+
+# Editor / git
+.git/
+.vscode/
+.idea/
+HELP.md
